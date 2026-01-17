@@ -1,0 +1,254 @@
+MÔ TẢ NGHIỆP VỤ HỆ THỐNG QUẢN LÝ BÁN HÀNG & KHO (INVENTORY POS)
+1. MỤC TIÊU HỆ THỐNG
+
+Hệ thống dùng để:
+
+Quản lý nhập hàng theo lô (batch)
+
+Quản lý tồn kho theo đơn vị cơ sở
+
+Bán hàng bằng quét mã vạch
+
+Hỗ trợ bán sỉ / bán lẻ / nhiều đơn vị
+
+Theo dõi hạn sử dụng
+
+Tính doanh thu, xuất – nhập – tồn
+
+2. KHÁI NIỆM CỐT LÕI
+2.1. Đơn vị (Unit)
+
+Là đơn vị đo hàng hóa: lon, chai, vỉ, thùng…
+
+Mỗi đơn vị chỉ là cách đóng gói, không mang số lượng tồn riêng
+
+Ví dụ:
+
+lon
+
+vỉ
+
+thùng
+
+2.2. Sản phẩm (Product)
+
+Đại diện cho 1 loại hàng hóa
+
+Có 1 đơn vị cơ sở (base unit) duy nhất
+
+Giá nhập và giá bán được tính theo đơn vị cơ sở
+
+Ví dụ:
+
+Sữa ABC
+
+Base unit: lon
+
+Giá nhập: 5.000 / lon
+
+Giá bán: 7.000 / lon
+
+2.3. Đơn vị bán của sản phẩm (Product Unit)
+
+Mỗi sản phẩm có thể bán theo nhiều đơn vị
+
+Mỗi đơn vị bán quy đổi về đơn vị cơ sở
+
+Thuộc tính:
+
+ratio_to_base: số lượng base unit tương ứng
+
+Ví dụ:
+
+1 lon = 1 lon (ratio = 1)
+
+1 vỉ = 6 lon
+
+1 thùng = 24 lon
+
+2.4. Mã vạch sản phẩm (Product Barcode)
+
+Mỗi đơn vị bán có 1 mã vạch riêng
+
+Barcode KHÔNG chứa thông tin batch
+
+Dùng để:
+
+Xác định sản phẩm
+
+Xác định đơn vị bán
+
+Xác định ratio_to_base
+
+Ví dụ:
+
+Barcode lon ≠ barcode vỉ ≠ barcode thùng
+
+3. QUẢN LÝ NHẬP HÀNG (BATCH)
+3.1. Batch (Lô hàng)
+
+Mỗi lần nhập hàng tạo ra 1 batch
+
+Batch gắn với:
+
+1 sản phẩm
+
+Ngày nhập
+
+Hạn sử dụng
+
+Giá nhập tại thời điểm nhập
+
+Số lượng tồn (theo base unit)
+
+Thuộc tính:
+
+quantity_base: tổng số lượng còn trong kho (quy về base unit)
+
+status:
+
+ACTIVE: còn hàng
+
+EMPTY: hết hàng
+
+EXPIRED: quá hạn
+
+3.2. Batch Code (Mã lô)
+
+Mỗi batch có 1 mã lô duy nhất
+
+Dùng để:
+
+Truy vết nguồn gốc
+
+Quản lý hạn sử dụng
+
+Không dùng để bán trực tiếp
+
+4. QUY TRÌNH NHẬP HÀNG
+
+Chọn sản phẩm
+
+Nhập:
+
+Ngày nhập
+
+Hạn sử dụng
+
+Giá nhập
+
+Số lượng nhập (quy đổi về base unit)
+
+Tạo batch
+
+Gán mã batch
+
+📌 Không nhập theo barcode
+📌 Barcode chỉ dùng khi bán
+
+5. QUẢN LÝ BÁN HÀNG
+5.1. Nguyên tắc bán
+
+Bán hàng luôn thông qua mã vạch
+
+Mã vạch xác định:
+
+Sản phẩm
+
+Đơn vị bán
+
+Tỷ lệ quy đổi
+
+❌ Barcode KHÔNG xác định batch
+
+5.2. Chọn batch khi bán
+
+Do người bán không biết batch, hệ thống tự chọn batch theo quy tắc:
+
+FEFO (First Expired First Out) – ưu tiên batch gần hết hạn
+
+Nếu cùng hạn → FIFO
+
+5.3. Quy trình bán
+
+Quét barcode
+
+Xác định:
+
+Product
+
+Product Unit
+
+Ratio to base
+
+Quy đổi số lượng bán → quantity_base
+
+Tự động chọn batch phù hợp
+
+Trừ tồn batch
+
+Ghi nhận chi tiết bán hàng
+
+6. HÓA ĐƠN & CHI TIẾT BÁN
+6.1. Sale (Hóa đơn)
+
+Ghi nhận:
+
+Thời gian bán
+
+Tổng tiền
+
+6.2. Sale Detail
+
+Mỗi dòng ứng với:
+
+1 batch cụ thể
+
+1 sản phẩm
+
+Số lượng bán (base unit)
+
+Giá bán tại thời điểm bán
+
+📌 Một lần quét barcode có thể sinh nhiều sale_detail
+nếu phải lấy hàng từ nhiều batch khác nhau
+
+7. QUẢN LÝ TỒN KHO
+
+Tồn kho không quản lý theo đơn vị bán
+
+Tồn kho chỉ quản lý theo:
+
+Batch
+
+Base unit
+
+Tồn sản phẩm = tổng quantity_base của các batch ACTIVE
+
+8. QUẢN LÝ HẠN SỬ DỤNG
+
+Mỗi batch có expiry_date
+
+Hệ thống:
+
+Không bán batch EXPIRED
+
+Cảnh báo batch sắp hết hạn
+
+Ưu tiên batch gần hết hạn khi bán
+
+9. NGUYÊN TẮC THIẾT KẾ QUAN TRỌNG
+
+Barcode KHÔNG chứa batch
+
+Batch KHÔNG phụ thuộc barcode
+
+Tồn kho chỉ quản lý theo base unit
+
+Bán hàng tự động chia batch
+
+DB chỉ lưu kết quả, logic nằm ở service
+
+10. 1 CÂU KẾT LUẬN NGHIỆP VỤ
+
+Barcode dùng để bán – Batch dùng để quản lý kho – Base unit là chuẩn quy đổi duy nhất
