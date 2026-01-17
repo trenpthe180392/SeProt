@@ -1,0 +1,7 @@
+cat > .gitignore << 'EOF'
+target/
+backend/target/
+*.class
+node_modules/
+.env
+EOF
