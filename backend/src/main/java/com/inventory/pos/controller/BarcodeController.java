@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/barcodes")
+@CrossOrigin(origins = "http://localhost:5173")
 public class BarcodeController {
     @Autowired
     private BarcodeService barcodeService;

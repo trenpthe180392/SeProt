@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.*;
  */
 @RestController
 @RequestMapping("/api/imports")
+@CrossOrigin(origins = "http://localhost:5173")
 public class ImportController {
     @Autowired
     private ImportService importService;

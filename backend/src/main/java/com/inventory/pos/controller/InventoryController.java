@@ -11,6 +11,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/inventory")
+@CrossOrigin(origins = "http://localhost:5173")
 public class InventoryController {
     @Autowired
     private InventoryService inventoryService;

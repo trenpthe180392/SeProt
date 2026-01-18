@@ -1,0 +1,54 @@
+Giai đoạn 1: Thiết lập nền tảng (Master Data)
+Đây là bước đầu tiên để hệ thống có dữ liệu hoạt động. Bạn không thể nhập hàng nếu chưa có sản phẩm.
+
+Quản lý Đơn vị (Unit): Xây dựng giao diện CRUD đơn giản cho Unit.
+
+Quản lý Sản phẩm (Product): Giao diện thêm mới và liệt kê sản phẩm.
+
+Liên kết Đơn vị - Sản phẩm (Product Unit): Màn hình thiết lập một sản phẩm có bao nhiêu đơn vị chuyển đổi (ví dụ: Sữa có đơn vị Hộp và Thùng).
+
+Đăng ký Barcode: Một màn hình phụ để quét/nhập barcode nhà sản xuất cho từng loại đơn vị sản phẩm.
+
+Giai đoạn 2: Nghiệp vụ Nhập kho (Inventory In)
+Đây là giai đoạn quan trọng nhất để tạo ra Lô hàng (Batch).
+
+Màn hình Nhập hàng:
+
+Ô quét Barcode: Khi quét, gọi GET /api/barcodes/{barcode} để nhận diện sản phẩm.
+
+Form nhập: Số lượng, Giá nhập, Hạn sử dụng.
+
+In Tem Lô hàng (Batch QR): Sau khi nhấn "Nhập hàng", Backend trả về thông tin Batch. Bạn cần hiển thị QR Code này để người dùng có thể in ra và dán lên sản phẩm.
+
+Giai đoạn 3: Nghiệp vụ Bán hàng (Sales/POS)
+Sử dụng dữ liệu từ các lô hàng đã nhập ở Giai đoạn 2.
+
+Giao diện Quầy thu ngân (POS Interface):
+
+Quét mã QR Lô hàng: Frontend phải thiết kế để quét đúng QR của Batch (không phải barcode nhà sản xuất) nhằm đảm bảo trừ đúng kho theo lô.
+
+Giỏ hàng: Hiển thị danh sách sản phẩm, giá bán, thành tiền.
+
+Thanh toán: Gọi API POST /api/sales/sell để chốt đơn và in hóa đơn.
+
+Giai đoạn 4: Quản trị & Báo cáo (Monitoring)
+Khi đã có giao dịch, bạn cần xem dữ liệu thực tế.
+
+Dashboard Tồn kho:
+
+Xem tồn kho tổng quát theo sản phẩm.
+
+Xem chi tiết theo từng lô hàng (để biết lô nào sắp hết hạn).
+
+Cảnh báo Hạn sử dụng: Một widget hoặc màn hình danh sách hiển thị các lô hàng sắp hết hạn dựa trên tham số days.
+
+Báo cáo Doanh thu: Biểu đồ hoặc bảng số liệu doanh thu theo khoảng thời gian.
+
+Gợi ý Công nghệ & Cấu trúc (Tech Stack)
+Vite + React (TypeScript): Dùng TS để định nghĩa các Interface khớp với DTO của Java.
+
+Thư viện quét Barcode/QR: Sử dụng html5-qrcode hoặc react-qr-reader để tích hợp Camera.
+
+Xử lý lỗi: Cài đặt Axios Interceptors để bắt các lỗi từ GlobalExceptionHandler (như 400 Bad Request khi bán quá số lượng) và hiển thị thông báo (Toast message) cho người dùng.
+
+Bạn có muốn tôi hướng dẫn chi tiết cách tạo Interface TypeScript cho các API Nhập hàng và Bán hàng không?
